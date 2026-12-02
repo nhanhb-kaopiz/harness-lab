@@ -1,5 +1,6 @@
 import express from 'express'
 import { calculateFee, FeeError } from './parking/fee'
+import { calculateCheckout, CheckoutError } from './parking/checkout'
 import { createPaymentStore, parsePayload, verifySignature } from './payments/webhook'
 
 export function createApp(): express.Express {
@@ -41,6 +42,19 @@ export function createApp(): express.Express {
       res.json({ fee: calculateFee(body.vehicle, body.checkIn, body.checkOut) })
     } catch (e) {
       if (e instanceof FeeError) {
+        res.status(400).json({ error: e.code })
+        return
+      }
+      throw e
+    }
+  })
+
+  app.post('/parking/checkout', (req, res) => {
+    const body = (req.body ?? {}) as Record<string, unknown>
+    try {
+      res.json(calculateCheckout(body.vehicle, body.checkIn, body.checkOut, body.voucher))
+    } catch (e) {
+      if (e instanceof FeeError || e instanceof CheckoutError) {
         res.status(400).json({ error: e.code })
         return
       }
