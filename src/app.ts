@@ -2,6 +2,7 @@ import express from 'express'
 import { calculateFee, FeeError } from './parking/fee'
 import { calculateCheckout, CheckoutError } from './parking/checkout'
 import { createPaymentStore, parsePayload, verifySignature } from './payments/webhook'
+import { statsRouter } from './stats/peak'
 
 export function createApp(): express.Express {
   const app = express()
@@ -61,6 +62,8 @@ export function createApp(): express.Express {
       throw e
     }
   })
+
+  app.use(statsRouter)
 
   return app
 }
